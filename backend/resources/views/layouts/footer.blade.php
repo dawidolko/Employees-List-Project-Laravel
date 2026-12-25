@@ -16,8 +16,8 @@
                 @endforeach
             </div>
             <div class="col-md mb-2">
-                <a href="mailto:ideo@software.com" class="text-decoration-none text-light">
-                    <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="{{ asset('icons.svg') }}#envelope-fill"></use></svg> ideo@software.com
+                <a href="mailto:contact@example.com" class="text-decoration-none text-light">
+                    <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="{{ asset('icons.svg') }}#envelope-fill"></use></svg> contact@example.com
                 </a>
             </div>
         @endif
