@@ -13,7 +13,6 @@
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-templates-7952B3?logo=bootstrap&logoColor=white)
 ![dompdf](https://img.shields.io/badge/dompdf-3.1-444444)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -32,9 +31,14 @@ Employees-List-Project-Laravel/
 ├── 📁 backend/                       # Laravel backend application
 │   ├── 📁 app/
 │   │   ├── 🎮 Http/Controllers/      # Application controllers
-│   │   │   └── EmployeeController.php  # list, filters, record, PDF and CSV exports
+│   │   │   ├── EmployeeController.php  # list, filters, record, PDF and CSV exports
+│   │   │   └── DepartmentController.php
+│   │   ├── Support/
+│   │   │   ├── Directory.php         # search, filters with their counts, sorting, departments
+│   │   │   ├── Timeline.php          # the time axis of the careers
+│   │   │   └── Scale.php             # the pay axis
 │   │   └── 📦 Models/                # Eloquent ORM models
-│   │       ├── Employee.php          # currentSalary, currentTitle, currentDepartment
+│   │       ├── Employee.php          # last pay, position and department, the career
 │   │       ├── Department.php
 │   │       ├── DeptEmp.php
 │   │       ├── Salary.php
@@ -251,26 +255,28 @@ php artisan serve
 ### **👥 Employee Directory**
 
 - Comprehensive employee listing with key information
-- Display first name, last name, department, title, and current salary; birth and hire dates come from the same table
-- Current department and job title information
-- Real-time salary data display
-- Employee number and gender information
+- The directory is the home page, with a search by name or employee number that answers while you type
+- A career line for every person on one time axis: when they came, every position, when they left
+- Sorting by name, position, department, day of joining and pay
+- Name, position, department and last pay in every row; on a phone the table turns into readable rows
+- Light and dark theme
 
 ### **🔍 Advanced Filtering System**
 
-- **Employment Status**: Filter current vs. former employees
-- **Gender Filter**: Male, Female, or All employees
-- **Salary Range**: Minimum and maximum salary filters
-- **Department Filter**: Filter by specific departments
-- **Input Validation**: Every filter value is checked before the query runs
-- Combined multi-criteria filtering
+- **Status, department, gender**: every choice shows how many people it would leave
+- **Pay**: a lowest and a highest value, with a histogram of the people who match the other filters
+- **Filters in use** stand above the list and come off one by one or all at once
+- When nobody matches, the page says which filter to take away and how many people come back
+- Department, position and pay mean the last known value, so people who have left are found where they worked
+- Every filter value is checked; the address keeps the filters, the order and the page, so a list can be shared
 
 ### **💰 Salary Analysis**
 
 - Display current employee salary
 - Calculate total lifetime earnings per employee
 - Salary history tracking and analysis
-- Salary chart on the employee page, drawn on the server
+- Salary chart on the employee page, drawn on the server, with the positions and departments under it on the same axis and a reading line for the pointer and the arrow keys
+- Where the pay stands among the people who work in the same department
 - Last known salary with its end date for former employees
 - Salary range selection through the minimum and maximum filters
 
@@ -280,14 +286,14 @@ php artisan serve
 - PDF export of a single employee record
 - Comprehensive employee details in exports
 - Include total salary sum calculations
-- Selection of single employees or of all of them for the export
+- Nobody is ticked at the start: the export takes the whole filtered list, or the ticked people, and says how many
 - Filtered data export support: the export uses the same filters as the list
 - A check before a list is exported to PDF, which is limited to 1000 records (`EXPORT_PDF_ROWS`)
 
 ### **🏢 Department Management**
 
-- View department assignments
-- Department employee count, shown by the department filter
+- All departments on one page: head count now and in every year, pay range and median, the commonest positions
+- Department employee count, also shown by the department filter
 - Historical department assignments with their dates
 
 ### **📈 Reporting Features**
@@ -310,8 +316,7 @@ php artisan serve
 - **Eloquent ORM** - Elegant database abstraction layer
 - **Blade** - Laravel's powerful templating engine
 - **laravel-dompdf** - PDF export functionality
-- **Bootstrap** - Responsive frontend framework
-- **JavaScript** - Slider and selection of employees for the export
+- **CSS and JavaScript** - Written by hand, no framework and no build; the pages also work without JavaScript
 - **Composer** - PHP dependency management
 
 ## 📚 Database Schema
@@ -333,43 +338,34 @@ For detailed schema information, refer to the [MySQL Employees Sample Database D
 
 ## 📖 Usage Guide
 
-### **1. View Employee Directory**
+### **1. Find a person**
 
-Open **Employees** in the menu (`/employees`) to see a comprehensive list of all employees with their current information including name, department, job title, and current salary.
+Open the home page and type a part of the name or the employee number. The list changes while you type.
 
-### **2. Apply Filters**
+### **2. Narrow the list down**
 
-Use the filtering panel to refine your search:
+Choose a status, a department, a gender or a range of the pay. The number beside every choice says how many people it leaves. The filters in use stand above the list; click one to take it away.
 
-- Select employment status (current/former)
-- Choose gender
-- Set salary range (min/max)
-- Select a specific department
+### **3. Export**
 
-### **3. Export Data**
+**Export** takes everybody on the list, as a CSV file or, for shorter lists, as a PDF. Tick rows to export only these people; the ticks stay while you go through the pages.
 
-Click "Export CSV" to generate a CSV file (or "Export PDF" for a PDF report) containing:
+### **4. Open a person**
 
-- Employee details (name, department, title)
-- Current salary information
-- Total lifetime earnings
-- Custom filtered data
+Click a row to see the pay over the years with every position and department, the raise of every year, the place of the pay in the department, and colleagues in the same position. **Export PDF** saves the record.
 
-### **4. View Employee Details**
+### **5. Compare the departments**
 
-Click on any employee to view detailed information including:
-
-- Complete employment history
-- Salary progression
-- Department changes
-- Title history
-- A button that exports the record to PDF
+**Departments** in the menu shows the head count and the pay of all of them side by side. Click one to see its people.
 
 ## 🖼️ Preview
 
-[<img src="docs/img/GUI1.png" width="80%" alt="Home page of the Employee Management System with the slider"/>](docs/img/GUI1.png)
+| | |
+| --- | --- |
+| ![The directory: the search, the filters with their counts and the list with a career line for every person](docs/img/directory.webp) | ![A person: the pay over the years with the positions and the department on the same axis](docs/img/person.webp) |
+| ![The departments: head count over the years and the range of the pay](docs/img/departments.webp) | ![The directory in the dark theme with three filters in use](docs/img/directory-dark.webp) |
 
-[<img src="docs/img/GUI2.png" width="80%" alt="Employee directory with the filters, the export buttons and the paginated table"/>](docs/img/GUI2.png)
+<p align="center"><img src="docs/img/phone.webp" alt="The list, the filters and a person on a phone" width="80%"></p>
 
 ### Lighthouse
 

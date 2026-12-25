@@ -5,6 +5,14 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 ## Unreleased
 
 ### Added
+- A new look, with a light and a dark theme, and the directory itself as the home page.
+- Search by name or employee number while typing.
+- A career line for every person in the list: all of them on one time axis, with every position.
+- Filters that show how many people each choice leaves, a histogram of the pay, and chips that take a filter away.
+- Sorting by name, position, department, day of joining and pay.
+- A page that compares the departments: head count over the years, pay range, median and commonest positions.
+- On the page of a person: pay, positions and departments on one axis with a reading line, the raise of every year, the place of the pay in the department, and colleagues in the same position.
+- Pages for an address that does not exist and for a failure.
 - Sample data without MySQL: a migration for the employee tables and a seeder with 3000 made-up employees.
 - Public demo in one container (`deploy/`), with a notice on every page.
 - Messages on the page for a wrong filter and for an export that is refused.
@@ -12,15 +20,23 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 - Tests for the list, the filters, the employee page and the exports.
 
 ### Changed
+- Filters by department and pay use the last known value, so they also find people who have left. Before, they left them out.
+- Nobody is ticked at the start. An export takes the whole filtered list or the ticked people, and says how many.
+- A wrong filter is explained and left out, and the other filters stay.
+- A refused export goes back to the list with its filters.
+- The PDF files show the status, dates and pay in a readable form, and the record of a person has the departments.
+- Own CSS and JavaScript instead of Bootstrap; Sofia Sans instead of Open Sans.
 - The salary chart is drawn on the server. Salaries no longer go to quickchart.io.
 - The font and the icons come from the application, not from Google Fonts and a CDN.
 - All texts are in English; some were in Polish.
 - The CSV file is written row by row, and a list that is too long for a PDF is refused before it is loaded.
 - Exports are limited to 20 a minute for each visitor (`EXPORTS_PER_MINUTE`).
 
+### Removed
+- The slider with generated pictures, the generated logo and the links to empty social media pages.
+
 ### Fixed
 - On a phone the filters, the page numbers and the footer were hidden, and the table did not fit.
-- The arrows of the slider did nothing.
 - The footer covered the text of the home page.
 - With no row ticked, an export held every employee.
 - A PDF list left out the department, title and salary of people who had left.
