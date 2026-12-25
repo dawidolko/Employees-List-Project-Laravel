@@ -10,11 +10,6 @@ backend/vendor
 backend/public/storage
 backend/public/build
 backend/public/hot
-backend/public/css/bootstrap*
-!backend/public/css/bootstrap.min.css
-backend/public/js/bootstrap*
-!backend/public/js/bootstrap.bundle.min.js
-backend/storage/app/public/img/logo.png
 backend/storage/logs/*
 backend/storage/framework/cache/*
 backend/storage/framework/sessions/*

@@ -37,8 +37,7 @@ sudo deploy/release.sh origin/main
 
 `DEMO_MODE=true` turns on `App\Http\Middleware\DemoMode` (settings in `backend/config/demo.php`):
 
-- A line on every page says that the employees are made up.
+- A mark in the navigation and a line in the footer of every page say that the employees are made up.
 - Any request that could change something is refused. The application has none today.
-- The contact row of the footer gives way to a link to the source code.
 - A PDF file holds up to 100 employees (`EXPORT_PDF_ROWS`) and a visitor can make 10 exports a minute (`EXPORTS_PER_MINUTE`). A CSV file has no limit.
 - Search engines are kept out until `DEMO_INDEX=true`.

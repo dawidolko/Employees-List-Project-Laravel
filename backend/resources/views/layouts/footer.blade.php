@@ -1,25 +1,17 @@
-<footer class="container-fluid bg-dark text-light py-3">
-    <div class="row text-center align-items-center">
-        <div class="col-md mb-2">
-            <p class="mb-0">&copy; Employee Management System &ndash; 2024</p>
-        </div>
-        @if (config('demo.enabled'))
-            <div class="col-md mb-2">
-                <a href="https://github.com/dawidolko/Employees-List-Project-Laravel" class="text-light">Source code on GitHub</a>
-            </div>
-        @else
-            <div class="col-md mb-2 d-flex justify-content-center gap-3">
-                @foreach (['facebook' => 'Facebook', 'twitter' => 'Twitter', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn'] as $icon => $name)
-                    <a href="https://{{ $icon }}.com" target="_blank" rel="noopener" class="text-light" aria-label="{{ $name }}">
-                        <svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="{{ asset('icons.svg') }}#{{ $icon }}"></use></svg>
-                    </a>
-                @endforeach
-            </div>
-            <div class="col-md mb-2">
-                <a href="mailto:contact@example.com" class="text-decoration-none text-light">
-                    <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="{{ asset('icons.svg') }}#envelope-fill"></use></svg> contact@example.com
-                </a>
-            </div>
-        @endif
+{{-- Where the data comes from, the source, the credits and the ways to support the project. --}}
+<footer class="foot">
+    <div class="wrap foot__in">
+        <p id="about-data">
+            @if (config('demo.enabled'))
+                This is a demo. All the employees are made up, and nothing you do here is saved on the server.
+            @endif
+            Pay is per year. The data does not name a currency.
+        </p>
+        <ul>
+            <li><a href="https://github.com/dawidolko/Employees-List-Project-Laravel">Source code on GitHub</a></li>
+            <li><a href="https://github.com/dawidolko/Employees-List-Project-Laravel/blob/main/CREDITS.md">Credits</a></li>
+            <li><a href="https://dawidolko.pl">Made by Dawid Olko</a></li>
+            <li>Support it with <a href="https://github.com/sponsors/dawidolko">GitHub Sponsors</a> or <a href="https://buycoffee.to/dawidolko">Buy Coffee</a></li>
+        </ul>
     </div>
 </footer>
