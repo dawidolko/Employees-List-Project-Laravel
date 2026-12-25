@@ -2,10 +2,6 @@
   <a href="https://employees.dawidolko.pl/"><img src="docs/readme/share-banner.jpg" alt="Employee Directory: the list of employees with its filters, above a band with the name and employees.dawidolko.pl" width="100%"></a>
 </p>
 
-<p align="center">
-  <a href="https://youtu.be/IrXowM1RJ0U"><img src="docs/readme/banner.webp" alt="Employee Directory: the employee list with its filters" width="100%"></a>
-</p>
-
 # Employees-List-Project-Laravel
 
 > 🚀 **Enterprise Employee Directory** - An employee directory in Laravel with advanced filtering, salary analysis and data export
