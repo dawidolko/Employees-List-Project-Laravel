@@ -1,12 +1,14 @@
 <?php
 
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EmployeeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('home', ['pageTitle' => 'Employee Management System']);
-})->name('home');
-
+/*
+ * The directory is the home page. /employees shows the same page and carries the filters, so links from before still work.
+ */
+Route::get('/', [EmployeeController::class, 'index'])->name('home');
+Route::get('/departments', DepartmentController::class)->name('departments.index');
 Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
 Route::get('/employees/export/pdf/check', [EmployeeController::class, 'exportPdfCheck'])->name('employees.export.pdf.check');
 

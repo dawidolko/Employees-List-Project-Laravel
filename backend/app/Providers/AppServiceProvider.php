@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Directory;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -22,6 +23,6 @@ class AppServiceProvider extends ServiceProvider
             ->by($request->ip())
             ->response(fn () => $request->expectsJson()
                 ? response()->json(['message' => 'Too many exports. Wait a minute and try again.'], 429)
-                : redirect()->route('employees.index')->with('error', 'Too many exports. Wait a minute and try again.')));
+                : redirect()->route('employees.index', $request->only(Directory::FILTERS))->with('error', 'Too many exports. Wait a minute and try again.')));
     }
 }
