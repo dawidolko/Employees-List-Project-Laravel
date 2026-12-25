@@ -8,6 +8,7 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 - Sample data without MySQL: a migration for the employee tables and a seeder with 3000 made-up employees.
 - Public demo in one container (`deploy/`), with a notice on every page.
 - Messages on the page for a wrong filter and for an export that is refused.
+- Shared links show a picture of the employee list above a band with the logo, the name and the address.
 - Tests for the list, the filters, the employee page and the exports.
 
 ### Changed

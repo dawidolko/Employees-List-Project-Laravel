@@ -29,6 +29,17 @@ class EmployeesTest extends TestCase
         $this->get('/employees/abc')->assertNotFound();
     }
 
+    public function test_shared_links_show_a_picture_that_exists(): void
+    {
+        $this->assertSame([1200, 630], array_slice(getimagesize(public_path('og-image.jpg')), 0, 2));
+
+        foreach (['/', '/employees'] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSee('<meta property="og:image" content="'.asset('og-image.jpg').'">', false)
+                ->assertSee('<meta property="og:url" content="'.url($page).'">', false);
+        }
+    }
+
     public function test_the_filters_agree_with_each_other(): void
     {
         $count = fn (array $filters) => $this->getJson('/employees/export/pdf/check?'.http_build_query($filters))->json('count');
