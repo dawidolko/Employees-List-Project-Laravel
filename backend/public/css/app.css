@@ -1,0 +1,107 @@
+/* The look of the pages on top of Bootstrap: the font, the dark ground with yellow links on hover, and the parts Bootstrap does not have. */
+@font-face {
+    font-family: "Open Sans";
+    src: url("/fonts/opensans-latin.woff2") format("woff2");
+    font-weight: 300 800;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Open Sans";
+    src: url("/fonts/opensans-latin-ext.woff2") format("woff2");
+    font-weight: 300 800;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+body {
+    font-family: "Open Sans", Arial, sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: #888 #f1f1f1;
+}
+
+:focus-visible {
+    outline: 3px solid yellow;
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1100;
+    padding: 0.75rem 1rem;
+    color: #000;
+    background: yellow;
+    transform: translateY(-110%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+.navbar-brand:hover,
+.nav-link:hover,
+footer a:hover {
+    color: yellow !important;
+}
+
+.demo-notice {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    text-align: center;
+    color: #212529;
+    background: #ffe69c;
+}
+
+.carousel-item img {
+    max-height: 500px;
+    object-fit: cover;
+}
+
+.pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.employee-row {
+    cursor: pointer;
+}
+
+.employee-row input,
+#select-all {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.salary-chart {
+    display: block;
+    width: 100%;
+    min-width: 560px;
+    height: auto;
+    background: #fff;
+}
+
+.export-toast {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1050;
+    max-width: calc(100vw - 2rem);
+    padding: 1rem;
+    color: #fff;
+    background: #343a40;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 575px) {
+    .export-toast {
+        bottom: 5.5rem;
+    }
+}
+
+.export-toast .progress {
+    background: #6c757d;
+}

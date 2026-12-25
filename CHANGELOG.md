@@ -4,6 +4,28 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 
 ## Unreleased
 
+### Added
+- Sample data without MySQL: a migration for the employee tables and a seeder with 3000 made-up employees.
+- Public demo in one container (`deploy/`), with a notice on every page.
+- Messages on the page for a wrong filter and for an export that is refused.
+- Tests for the list, the filters, the employee page and the exports.
+
+### Changed
+- The salary chart is drawn on the server. Salaries no longer go to quickchart.io.
+- The font and the icons come from the application, not from Google Fonts and a CDN.
+- All texts are in English; some were in Polish.
+- The CSV file is written row by row, and a list that is too long for a PDF is refused before it is loaded.
+- Exports are limited to 20 a minute for each visitor (`EXPORTS_PER_MINUTE`).
+
+### Fixed
+- On a phone the filters, the page numbers and the footer were hidden, and the table did not fit.
+- The arrows of the slider did nothing.
+- The footer covered the text of the home page.
+- With no row ticked, an export held every employee.
+- A PDF list left out the department, title and salary of people who had left.
+- The salary and title history on the employee page had dark text on a dark ground.
+- An employee can be opened with the keyboard.
+
 ## 1.1 (2026-12-07)
 
 The employee list moves to Laravel 12 with patched dependencies and gets the shared accessibility panel.

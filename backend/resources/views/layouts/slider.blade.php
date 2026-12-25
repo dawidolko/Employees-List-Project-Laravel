@@ -1,33 +1,17 @@
-<div id="carouselExampleInterval" class="carousel slide p-1" data-ride="carousel">
+<div id="homeSlider" class="carousel slide p-1" role="group" aria-label="Pictures">
     <div class="carousel-inner">
-        <div class="carousel-item active" data-interval="10000">
-            <img src="{{ asset('storage/img/slider1.webp') }}" class="d-block w-100 rounded" alt="slider1">
-            <div class="title-overlay" style="background-image: url('{{ asset('storage/img/slider1.webp') }}');"></div>
-        </div>
-        <div class="carousel-item" data-interval="10000">
-            <img src="{{ asset('storage/img/slider2.webp') }}" class="d-block w-100 rounded" alt="slider2">
-            <div class="title-overlay" style="background-image: url('{{ asset('storage/img/slider2.webp') }}');"></div>
-        </div>
-        <div class="carousel-item" data-interval="10000">
-            <img src="{{ asset('storage/img/slider3.webp') }}" class="d-block w-100 rounded" alt="slider3">
-            <div class="title-overlay" style="background-image: url('{{ asset('storage/img/slider3.webp') }}');"></div>
-        </div>
-        <div class="carousel-item" data-interval="10000">
-            <img src="{{ asset('storage/img/slider4.webp') }}" class="d-block w-100 rounded" alt="slider4">
-            <div class="title-overlay" style="background-image: url('{{ asset('storage/img/slider4.webp') }}');"></div>
-        </div>
+        @foreach (range(1, 4) as $number)
+            <div class="carousel-item @if ($loop->first) active @endif">
+                <img src="{{ asset("storage/img/slider{$number}.webp") }}" class="d-block w-100 rounded" alt="" @unless ($loop->first) loading="lazy" @endunless>
+            </div>
+        @endforeach
     </div>
-    <button class="carousel-control-prev" type="button" data-slide="prev" data-target="#carouselExampleInterval">
+    <button class="carousel-control-prev" type="button" data-bs-slide="prev" data-bs-target="#homeSlider">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous picture</span>
     </button>
-    <button class="carousel-control-next" type="button" data-slide="next" data-target="#carouselExampleInterval">
+    <button class="carousel-control-next" type="button" data-bs-slide="next" data-bs-target="#homeSlider">
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next picture</span>
     </button>
 </div>
-
-<style>
-.carousel-control-prev-icon,
-.carousel-control-next-icon {
-    filter: invert(1);
-}
-</style>

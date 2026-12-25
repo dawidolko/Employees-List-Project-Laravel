@@ -2,387 +2,165 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Employee;
 use App\Models\Department;
-use Barryvdh\DomPDF\Facade\Pdf as PDF;
+use App\Models\Employee;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
+/**
+ * The list of employees with its filters, the page of one employee, and the
+ * exports. Every export takes the same filters as the list, plus the rows the
+ * visitor ticked: all_selected with deselected_ids, or selected_ids.
+ */
 class EmployeeController extends Controller
 {
     public function index(Request $request)
     {
-        $request->validate([
-            'status'      => 'nullable|in:current,former',
-            'gender'      => 'nullable|in:M,F',
-            'salary_min'  => 'nullable|numeric|min:0',
-            'salary_max'  => 'nullable|numeric|min:0',
-            'department'  => 'nullable|exists:departments,dept_no',
-        ], [
-            'status.in'          => 'Wybrany status nie istnieje.',
-            'gender.in'          => 'Wybrana płeć nie istnieje.',
-            'salary_min.numeric' => 'Minimalna pensja musi być liczbą.',
-            'salary_min.min'     => 'Minimalna pensja musi być co najmniej 0.',
-            'salary_max.numeric' => 'Maksymalna pensja musi być liczbą.',
-            'salary_max.min'     => 'Maksymalna pensja musi być co najmniej 0.',
-            'department.exists'  => 'Wybrany dział nie istnieje.',
-        ]);
-
-        $status       = $request->get('status');
-        $gender       = $request->get('gender');
-        $salaryMin    = $request->get('salary_min');
-        $salaryMax    = $request->get('salary_max');
-        $departmentId = $request->get('department');
-
+        $filters = $this->filters($request);
+        $employees = $this->query($filters)->paginate(15);
         $departments = Department::orderBy('dept_name')->get();
 
-        $query = Employee::query()
-            ->with(['currentTitle', 'currentSalary', 'currentDepartment', 'deptEmps']);
-
-        if ($gender) {
-            $query->where('gender', $gender);
-        }
-
-        if ($status == 'current') {
-            $query->whereHas('deptEmps', function($q) {
-                $q->where('to_date', '9999-01-01');
-            });
-        } elseif ($status == 'former') {
-            $query->whereDoesntHave('deptEmps', function($q) {
-                $q->where('to_date', '9999-01-01');
-            });
-            /*
-             * Former employees: load salary and title history
-             */
-            $query->with(['salaries', 'titles']);
-        }
-
-        if ($salaryMin !== null) {
-            $query->whereHas('currentSalary', function($q) use ($salaryMin) {
-                $q->where('salary', '>=', $salaryMin);
-            });
-        }
-        if ($salaryMax !== null) {
-            $query->whereHas('currentSalary', function($q) use ($salaryMax) {
-                $q->where('salary', '<=', $salaryMax);
-            });
-        }
-
-        if ($departmentId) {
-            $query->whereHas('currentDepartment', function($q) use ($departmentId) {
-                $q->where('departments.dept_no', $departmentId);
-            });
-        }
-
-        $employees = $query->paginate(15);
-
-        return view('employees.index', compact(
-            'employees',
-            'status',
-            'gender',
-            'salaryMin',
-            'salaryMax',
-            'departmentId',
-            'departments'
-        ));
+        return view('employees.index', compact('employees', 'departments'));
     }
 
-    public function show(Request $request, $emp_no)
+    public function show($emp_no)
     {
-        $employee = Employee::with([
-            'currentTitle', 
-            'currentSalary', 
-            'currentDepartment', 
-            'deptEmps', 
-            'salaries', 
-            'titles'
-        ])->findOrFail($emp_no);
-
-        $totalSalaries = $employee->salaries->sum('salary');
-
-        return view('employees.show', compact('employee', 'totalSalaries'));
+        return view('employees.show', $this->employee($emp_no));
     }
 
-    public function exportEmployeePdf(Request $request, $emp_no)
+    public function exportEmployeePdf($emp_no)
     {
-        $employee = Employee::with([
-            'currentTitle', 
-            'currentSalary', 
-            'currentDepartment', 
-            'deptEmps', 
-            'salaries',
-            'titles'
-        ])->findOrFail($emp_no);
+        $data = $this->employee($emp_no);
+        $this->allowPdfMemory();
 
-        $totalSalaries = $employee->salaries->sum('salary');
-
-        $data = [
-            'employee'      => $employee,
-            'totalSalaries' => $totalSalaries
-        ];
-
-        ini_set('memory_limit', '4096M');
-
-        $pdf = PDF::loadView('employees.export_employee', $data)
-                  ->setPaper('A4', 'portrait');
-
-        $filename = 'employee_export_' . $employee->emp_no . '_' . date('Y-m-d_H-i-s') . '.pdf';
-        return $pdf->download($filename);
+        return Pdf::loadView('employees.export_employee', $data)
+            ->setPaper('A4', 'portrait')
+            ->download('employee_export_'.$emp_no.'_'.date('Y-m-d_H-i-s').'.pdf');
     }
 
     public function exportPdf(Request $request)
     {
-        $request->merge([
-            'department' => $request->input('department') === '' ? null : $request->input('department')
-        ]);
-
-        $request->validate([
-            'status'      => 'nullable|in:current,former',
-            'gender'      => 'nullable|in:M,F',
-            'salary_min'  => 'nullable|numeric|min:0',
-            'salary_max'  => 'nullable|numeric|min:0',
-            'department'  => 'sometimes|nullable|exists:departments,dept_no',
-        ], [
-            'status.in'          => 'Wybrany status nie istnieje.',
-            'gender.in'          => 'Wybrana płeć nie istnieje.',
-            'salary_min.numeric' => 'Minimalna pensja musi być liczbą.',
-            'salary_min.min'     => 'Minimalna pensja musi być co najmniej 0.',
-            'salary_max.numeric' => 'Maksymalna pensja musi być liczbą.',
-            'salary_max.min'     => 'Maksymalna pensja musi być co najmniej 0.',
-            'department.exists'  => 'Wybrany dział nie istnieje.',
-        ]);
-
-        try {
-            $status       = $request->get('status');
-            $gender       = $request->get('gender');
-            $salaryMin    = $request->get('salary_min');
-            $salaryMax    = $request->get('salary_max');
-            $departmentId = $request->get('department');
-            $selectedIds  = $request->get('selected_ids');
-            $allSelected  = $request->has('all_selected');
-
-            $query = Employee::query()
-                ->with(['currentTitle', 'currentSalary', 'currentDepartment', 'salaries']);
-
-            if ($gender) {
-                $query->where('gender', $gender);
-            }
-
-            if ($status == 'current') {
-                $query->whereHas('deptEmps', function($q) {
-                    $q->where('to_date', '9999-01-01');
-                });
-            } elseif ($status == 'former') {
-                $query->whereDoesntHave('deptEmps', function($q) {
-                    $q->where('to_date', '9999-01-01');
-                });
-            }
-
-            if ($salaryMin !== null) {
-                $query->whereHas('currentSalary', function($q) use ($salaryMin) {
-                    $q->where('salary', '>=', $salaryMin);
-                });
-            }
-            if ($salaryMax !== null) {
-                $query->whereHas('currentSalary', function($q) use ($salaryMax) {
-                    $q->where('salary', '<=', $salaryMax);
-                });
-            }
-
-            if ($departmentId) {
-                $query->whereHas('currentDepartment', function($q) use ($departmentId) {
-                    $q->where('departments.dept_no', $departmentId);
-                });
-            }
-
-            if ($allSelected) {
-                $deselectedIds = $request->get('deselected_ids');
-                if ($deselectedIds) {
-                    $query->whereNotIn('emp_no', $deselectedIds);
-                }
-            } else {
-                if ($selectedIds) {
-                    $query->whereIn('emp_no', $selectedIds);
-                }
-            }
-
-            $employees = $query->get();
-
-            if ($employees->count() > 1000) {
-                return redirect()->back()->with('error', 'Export PDF może generować raporty max 1000 rekordowe.');
-            }
-
-            ini_set('memory_limit', '4096M');
-
-            $data = ['employees' => $employees];
-
-            $pdf = PDF::loadView('employees.export', $data)
-                        ->setPaper('A4', 'landscape');
-
-            $filename = 'employees_export_' . date('Y-m-d_H-i-s') . '.pdf';
-            return $pdf->download($filename);
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Failed to export PDF: ' . $e->getMessage());
+        $query = $this->selection($request, $this->query($this->filters($request)));
+        if ($message = $this->refusal($query->count())) {
+            return redirect()->route('employees.index')->with('error', $message);
         }
-    }
+        $this->allowPdfMemory();
 
-    public function exportCsv(Request $request)
-    {
-        try {
-            $status       = $request->get('status');
-            $gender       = $request->get('gender');
-            $salaryMin    = $request->get('salary_min');
-            $salaryMax    = $request->get('salary_max');
-            $departmentId = $request->get('department');
-            $selectedIds  = $request->get('selected_ids');
-            $allSelected  = $request->has('all_selected');
-
-            $query = Employee::query()
-                ->with(['currentTitle', 'currentSalary', 'currentDepartment', 'salaries']);
-
-            if ($gender) {
-                $query->where('gender', $gender);
-            }
-
-            if ($status == 'current') {
-                $query->whereHas('deptEmps', function($q) {
-                    $q->where('to_date', '9999-01-01');
-                });
-            } elseif ($status == 'former') {
-                $query->whereDoesntHave('deptEmps', function($q) {
-                    $q->where('to_date', '9999-01-01');
-                });
-            }
-
-            if ($salaryMin !== null) {
-                $query->whereHas('currentSalary', function($q) use ($salaryMin) {
-                    $q->where('salary', '>=', $salaryMin);
-                });
-            }
-            if ($salaryMax !== null) {
-                $query->whereHas('currentSalary', function($q) use ($salaryMax) {
-                    $q->where('salary', '<=', $salaryMax);
-                });
-            }
-
-            if ($departmentId) {
-                $query->whereHas('currentDepartment', function($q) use ($departmentId) {
-                    $q->where('departments.dept_no', $departmentId);
-                });
-            }
-
-            if ($allSelected) {
-                $deselectedIds = $request->get('deselected_ids');
-                if ($deselectedIds) {
-                    $query->whereNotIn('emp_no', $deselectedIds);
-                }
-            } else {
-                if ($selectedIds) {
-                    $query->whereIn('emp_no', $selectedIds);
-                }
-            }
-
-            $employees = $query->get();
-            $csv = "First Name,Last Name,Department,Title,Current Salary,Total Salaries\n";
-            foreach ($employees as $employee) {
-                $firstName   = $employee->first_name;
-                $lastName    = $employee->last_name;
-                $deptName    = optional($employee->currentDepartment)->dept_name ?? '';
-                $title       = optional($employee->currentTitle)->title ?? '';
-                $currentSalary = optional($employee->currentSalary)->salary;
-                if (!$currentSalary && $employee->salaries->isNotEmpty()) {
-                    $lastSalary = $employee->salaries->sortByDesc('to_date')->first();
-                    $currentSalary = $lastSalary->salary;
-                }
-                $totalSalaries = $employee->salaries->sum('salary');
-
-                $csv .= "\"$firstName\",\"$lastName\",\"$deptName\",\"$title\",$currentSalary,$totalSalaries\n";
-            }
-            
-            $filename = 'employees_export_' . date('Y-m-d_H-i-s') . '.csv';
-            return response($csv)
-                ->header('Content-Type', 'text/csv')
-                ->header('Content-Disposition', "attachment; filename=\"$filename\"");
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Failed to export CSV: ' . $e->getMessage());
-        }
+        return Pdf::loadView('employees.export', ['employees' => $query->get()])
+            ->setPaper('A4', 'landscape')
+            ->download('employees_export_'.date('Y-m-d_H-i-s').'.pdf');
     }
 
     public function exportPdfCheck(Request $request)
     {
-        $request->merge([
-            'department' => $request->input('department') === '' ? null : $request->input('department')
-        ]);
+        $count = $this->selection($request, $this->query($this->filters($request)))->count();
+        $message = $this->refusal($count);
 
-        $request->validate([
-            'status'      => 'nullable|in:current,former',
-            'gender'      => 'nullable|in:M,F',
-            'salary_min'  => 'nullable|numeric|min:0',
-            'salary_max'  => 'nullable|numeric|min:0',
-            'department'  => 'sometimes|nullable|exists:departments,dept_no',
+        return response()->json(['count' => $count, 'message' => $message], $message ? 422 : 200);
+    }
+
+    /** Written row by row, so the whole table never sits in memory. */
+    public function exportCsv(Request $request)
+    {
+        $query = $this->selection($request, $this->query($this->filters($request)));
+
+        return response()->streamDownload(function () use ($query) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['First Name', 'Last Name', 'Department', 'Title', 'Current Salary', 'Total Salaries'], escape: '');
+            $query->lazy(300)->each(fn (Employee $employee) => fputcsv($file, [
+                $employee->first_name,
+                $employee->last_name,
+                $employee->department_name,
+                $employee->title_name,
+                $employee->last_salary?->salary,
+                $employee->total_salaries,
+            ], escape: ''));
+        }, 'employees_export_'.date('Y-m-d_H-i-s').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** A wrong filter always leads to the list: the page before may have been an export, which cannot show a message. */
+    private function filters(Request $request): array
+    {
+        try {
+            return $this->checkedFilters($request);
+        } catch (ValidationException $exception) {
+            throw $exception->redirectTo(route('employees.index'));
+        }
+    }
+
+    private function checkedFilters(Request $request): array
+    {
+        return $request->validate([
+            'status' => 'nullable|in:current,former',
+            'gender' => 'nullable|in:M,F',
+            'salary_min' => 'nullable|integer|min:0',
+            'salary_max' => 'nullable|integer|min:0',
+            'department' => 'nullable|string|exists:departments,dept_no',
         ], [
-            'status.in'          => 'Wybrany status nie istnieje.',
-            'gender.in'          => 'Wybrana płeć nie istnieje.',
-            'salary_min.numeric' => 'Minimalna pensja musi być liczbą.',
-            'salary_min.min'     => 'Minimalna pensja musi być co najmniej 0.',
-            'salary_max.numeric' => 'Maksymalna pensja musi być liczbą.',
-            'salary_max.min'     => 'Maksymalna pensja musi być co najmniej 0.',
-            'department.exists'  => 'Wybrany dział nie istnieje.',
+            'status.in' => 'This status does not exist.',
+            'gender.in' => 'This gender does not exist.',
+            'salary_min.*' => 'The lowest salary must be a whole number, 0 or more.',
+            'salary_max.*' => 'The highest salary must be a whole number, 0 or more.',
+            'department.*' => 'This department does not exist.',
+        ]);
+    }
+
+    private function query(array $filters): Builder
+    {
+        $working = fn (Builder $query) => $query->where('to_date', Employee::STILL);
+
+        return Employee::query()
+            ->with(['currentTitle', 'currentSalary', 'currentDepartment', 'deptEmps.department', 'titles', 'salaries'])
+            ->orderBy('emp_no')
+            ->when($filters['gender'] ?? null, fn (Builder $query, $gender) => $query->where('gender', $gender))
+            ->when(($filters['status'] ?? null) === 'current', fn (Builder $query) => $query->whereHas('deptEmps', $working))
+            ->when(($filters['status'] ?? null) === 'former', fn (Builder $query) => $query->whereDoesntHave('deptEmps', $working))
+            ->when(isset($filters['salary_min']), fn (Builder $query) => $query
+                ->whereHas('currentSalary', fn (Builder $salary) => $salary->where('salary', '>=', $filters['salary_min'])))
+            ->when(isset($filters['salary_max']), fn (Builder $query) => $query
+                ->whereHas('currentSalary', fn (Builder $salary) => $salary->where('salary', '<=', $filters['salary_max'])))
+            ->when($filters['department'] ?? null, fn (Builder $query, $department) => $query
+                ->whereHas('currentDepartment', fn (Builder $current) => $current->where('departments.dept_no', $department)));
+    }
+
+    private function selection(Request $request, Builder $query): Builder
+    {
+        $ids = $request->validate([
+            'selected_ids' => 'array',
+            'selected_ids.*' => 'integer',
+            'deselected_ids' => 'array',
+            'deselected_ids.*' => 'integer',
         ]);
 
-        $status       = $request->get('status');
-        $gender       = $request->get('gender');
-        $salaryMin    = $request->get('salary_min');
-        $salaryMax    = $request->get('salary_max');
-        $departmentId = $request->get('department');
-        $selectedIds  = $request->get('selected_ids');
-        $allSelected  = $request->has('all_selected');
+        return $request->has('all_selected')
+            ? $query->whereNotIn('emp_no', $ids['deselected_ids'] ?? [])
+            : $query->when($ids['selected_ids'] ?? null, fn (Builder $query, $selected) => $query->whereIn('emp_no', $selected));
+    }
 
-        $query = Employee::query()
-            ->with(['currentTitle', 'currentSalary', 'currentDepartment', 'salaries']);
-        if ($gender) {
-            $query->where('gender', $gender);
-        }
-        if ($status == 'current') {
-            $query->whereHas('deptEmps', function($q) {
-                $q->where('to_date', '9999-01-01');
-            });
-        } elseif ($status == 'former') {
-            $query->whereDoesntHave('deptEmps', function($q) {
-                $q->where('to_date', '9999-01-01');
-            });
-        }
-        if ($salaryMin !== null) {
-            $query->whereHas('currentSalary', function($q) use ($salaryMin) {
-                $q->where('salary', '>=', $salaryMin);
-            });
-        }
-        if ($salaryMax !== null) {
-            $query->whereHas('currentSalary', function($q) use ($salaryMax) {
-                $q->where('salary', '<=', $salaryMax);
-            });
-        }
-        if ($departmentId) {
-            $query->whereHas('currentDepartment', function($q) use ($departmentId) {
-                $q->where('departments.dept_no', $departmentId);
-            });
-        }
-        if ($allSelected) {
-            $deselectedIds = $request->get('deselected_ids');
-            if ($deselectedIds) {
-                $query->whereNotIn('emp_no', $deselectedIds);
-            }
-        } else {
-            if ($selectedIds) {
-                $query->whereIn('emp_no', $selectedIds);
-            }
-        }
+    private function employee($emp_no): array
+    {
+        $employee = Employee::with([
+            'currentTitle', 'currentSalary', 'currentDepartment', 'deptEmps.department', 'salaries', 'titles',
+        ])->findOrFail($emp_no);
 
-        $employees = $query->get();
+        return ['employee' => $employee, 'totalSalaries' => $employee->total_salaries];
+    }
 
-        if ($employees->count() > 1000) {
-            return response()->json(['message' => 'Export PDF może generować raporty max 1000 rekordowe.'], 400);
-        }
+    private function refusal(int $count): ?string
+    {
+        $most = config('demo.pdf_rows');
 
-        return response()->json(['success' => true]);
+        return match (true) {
+            $count === 0 => 'There is nobody to export. Change the filters or tick some rows.',
+            $count > $most => "A PDF can hold up to {$most} employees and this list has {$count}. Narrow it down with the filters, or export a CSV file.",
+            default => null,
+        };
+    }
+
+    private function allowPdfMemory(): void
+    {
+        ini_set('memory_limit', config('demo.pdf_memory'));
     }
 }

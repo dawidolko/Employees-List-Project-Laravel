@@ -59,6 +59,7 @@ Employees-List-Project-Laravel/
 │   ├── 📊 001-employees-complete.sql # Schema
 │   ├── 002-load-employees.sh         # Loads the data files below
 │   └── load_*.dump                   # Employees, departments, titles, salaries
+├── 📁 deploy/                        # The public demo in one container, see deploy/README.md
 ├── 📁 docs/                          # Project documentation
 │   ├── 📚 Documentation.pdf, .docx
 │   ├── 🗂️ ERD.png                    # Database schema
@@ -184,6 +185,14 @@ cd ../backend
 php artisan migrate
 ```
 
+**Or start without MySQL**
+
+A small set of 3000 made-up employees runs on SQLite. In `.env` set `DB_CONNECTION=sqlite` and `DB_DATABASE` to the full path of an empty file, then:
+
+```bash
+php artisan migrate --seed
+```
+
 #### 4. Start the Application
 
 ```bash
@@ -257,7 +266,7 @@ php artisan serve
 - Display current employee salary
 - Calculate total lifetime earnings per employee
 - Salary history tracking and analysis
-- Salary chart on the employee page (drawn by quickchart.io)
+- Salary chart on the employee page, drawn on the server
 - Last known salary with its end date for former employees
 - Salary range selection through the minimum and maximum filters
 
@@ -269,7 +278,7 @@ php artisan serve
 - Include total salary sum calculations
 - Selection of single employees or of all of them for the export
 - Filtered data export support: the export uses the same filters as the list
-- A check before a list is exported to PDF, which is limited to 1000 records
+- A check before a list is exported to PDF, which is limited to 1000 records (`EXPORT_PDF_ROWS`)
 
 ### **🏢 Department Management**
 

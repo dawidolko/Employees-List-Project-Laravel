@@ -1,17 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-@include('layouts.head')
-<body class="bg-dark">
-    @include('layouts.navbar')
+@extends('layouts.app')
+
+@section('content')
     @include('layouts.slider')
 
-    <div class="container mt-4">
-        <h2 class="text-white text-center">Welcome to the Employee Management System</h2>
-        <p class="text-white text-center">Manage your employee records efficiently.</p>
+    <div class="container my-4 text-center">
+        <h1 class="h2">Welcome to the Employee Management System</h1>
+        <p>Browse the employee records, filter them and export them.</p>
+        <a href="{{ route('employees.index') }}" class="btn btn-primary">Open the directory</a>
     </div>
-
-    <div style="position: fixed; bottom: 0; width: 100%;">
-        @include('layouts.footer')
-    </div>
-</body>
-</html>
+@endsection

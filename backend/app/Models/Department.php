@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Department extends Model
 {
     protected $primaryKey = 'dept_no';
+    protected $keyType = 'string';
     public $incrementing = false;
     public $timestamps = false;
     protected $table = 'departments';
