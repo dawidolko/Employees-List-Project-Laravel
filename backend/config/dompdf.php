@@ -1,83 +1,59 @@
 <?php
 
+/* Dejavu Sans font is missing glyphs for converted entities, turn it off if you need to show € and £.
+   The location of the DOMPDF font directory The location of the directory where DOMPDF will store fonts and
+   font metrics Note: This directory must exist and be writable by the webserver process. *Please note the
+   trailing slash.* Notes regarding fonts: Additional .afm font metrics can be added by executing
+   load_font.php from command line. Only the original "Base 14 fonts" are present on all pdf viewers.
+   Additional fonts must be embedded in the pdf file or the PDF may not display correctly. This can
+   significantly increase file size unless font subsetting is enabled. Before embedding a font please review
+   your rights under the font license. Any font specification in the source HTML is translated to the closest
+   font available in the font directory. The pdf standard "Base 14 fonts" are: Courier, Courier-Bold,
+   Courier-BoldOblique, Courier-Oblique, Helvetica, Helvetica-Bold, Helvetica-BoldOblique, Helvetica-Oblique,
+   Times-Roman, Times-Bold, Times-BoldItalic, Times-Italic, Symbol, ZapfDingbats.
+   The location of the DOMPDF font cache directory This directory contains the cached font metrics for the
+   fonts used by DOMPDF. This directory can be the same as DOMPDF_FONT_DIR Note: This directory must exist and
+   be writable by the webserver process.
+   The location of a temporary directory. The directory specified must be writeable by the webserver process.
+   The temporary directory is required to download remote images and when using the PDFLib back end.
+   IMPORTANT: dompdf's "chroot": Prevents dompdf from accessing system files or other files on the webserver.
+   All local files opened by dompdf must be in a subdirectory of this directory. DO NOT set it to '/' since
+   this could allow an attacker to use dompdf to read any files on the server. This should be an absolute
+   path. This is only checked on command line call by dompdf.php, but not by direct class use like: $dompdf =
+   new DOMPDF(); $dompdf->load_html($htmldata); $dompdf->render(); $pdfdata = $dompdf->output();
+   Whether to enable font subsetting or not.
+   The PDF rendering backend to use Valid settings are 'PDFLib', 'CPDF' (the bundled R&OS PDF class), 'GD' and
+   'auto'. 'auto' will look for PDFLib and use it if found, or if not it will fall back on CPDF. 'GD' renders
+   PDFs to graphic files. * Canvas_Factory ultimately determines which rendering class to instantiate based on
+   this setting. Both PDFLib & CPDF rendering backends provide sufficient rendering capabilities for dompdf,
+   however additional features (e.g. object, image and font support, etc.) differ between backends. Please see
+   PDFLib_Adapter for more information on the PDFLib backend and CPDF_Adapter and lib/class.pdf.php for more
+   information on CPDF. Also see the documentation for each backend at the links below. The GD rendering
+   backend is a little different than PDFLib and CPDF. Several features of CPDF and PDFLib are not supported
+   or do not make any sense when creating image files. For example, multiple pages are not supported, nor are
+   PDF 'objects'. Have a look at GD_Adapter for more information. GD support is experimental, so use it at
+   your own risk. @link http://www.pdflib.com @link http://www.ros.co.nz/pdf @link http://www.php.net/image
+   html target media view which should be rendered into pdf. List of types and parsing rules for future
+   extensions: http://www.w3.org/TR/REC-html40/types.html screen, tty, tv, projection, handheld, print,
+   braille, aural, all Note: aural is deprecated in CSS 2.1 because it is replaced by speech in CSS 3. Note,
+   even though the generated pdf file is intended for print output, the desired content might be different
+   (e.g. screen or projection view of html file). Therefore allow specification of content here. */
+
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Settings
-    |--------------------------------------------------------------------------
-    |
-    | Set some default values. It is possible to add all defines that can be set
-    | in dompdf_config.inc.php. You can also override the entire config file.
-    |
-    */
-    'show_warnings' => false,   // Throw an Exception on warnings from dompdf
+    'show_warnings' => false,
 
-    'public_path' => null,  // Override the public path if needed
+    'public_path' => null,
 
-    /*
-     * Dejavu Sans font is missing glyphs for converted entities, turn it off if you need to show € and £.
-     */
     'convert_entities' => true,
 
     'options' => [
-        /**
-         * The location of the DOMPDF font directory
-         *
-         * The location of the directory where DOMPDF will store fonts and font metrics
-         * Note: This directory must exist and be writable by the webserver process.
-         * *Please note the trailing slash.*
-         *
-         * Notes regarding fonts:
-         * Additional .afm font metrics can be added by executing load_font.php from command line.
-         *
-         * Only the original "Base 14 fonts" are present on all pdf viewers. Additional fonts must
-         * be embedded in the pdf file or the PDF may not display correctly. This can significantly
-         * increase file size unless font subsetting is enabled. Before embedding a font please
-         * review your rights under the font license.
-         *
-         * Any font specification in the source HTML is translated to the closest font available
-         * in the font directory.
-         *
-         * The pdf standard "Base 14 fonts" are:
-         * Courier, Courier-Bold, Courier-BoldOblique, Courier-Oblique,
-         * Helvetica, Helvetica-Bold, Helvetica-BoldOblique, Helvetica-Oblique,
-         * Times-Roman, Times-Bold, Times-BoldItalic, Times-Italic,
-         * Symbol, ZapfDingbats.
-         */
-        'font_dir' => storage_path('fonts'), // advised by dompdf (https://github.com/dompdf/dompdf/pull/782)
+        'font_dir' => storage_path('fonts'),
 
-        /**
-         * The location of the DOMPDF font cache directory
-         *
-         * This directory contains the cached font metrics for the fonts used by DOMPDF.
-         * This directory can be the same as DOMPDF_FONT_DIR
-         *
-         * Note: This directory must exist and be writable by the webserver process.
-         */
         'font_cache' => storage_path('fonts'),
 
-        /**
-         * The location of a temporary directory.
-         *
-         * The directory specified must be writeable by the webserver process.
-         * The temporary directory is required to download remote images and when
-         * using the PDFLib back end.
-         */
         'temp_dir' => sys_get_temp_dir(),
 
-        /**
-         * ==== IMPORTANT ====
-         *
-         * dompdf's "chroot": Prevents dompdf from accessing system files or other
-         * files on the webserver.  All local files opened by dompdf must be in a
-         * subdirectory of this directory.  DO NOT set it to '/' since this could
-         * allow an attacker to use dompdf to read any files on the server.  This
-         * should be an absolute path.
-         * This is only checked on command line call by dompdf.php, but not by
-         * direct class use like:
-         * $dompdf = new DOMPDF();  $dompdf->load_html($htmldata); $dompdf->render(); $pdfdata = $dompdf->output();
-         */
         'chroot' => realpath(base_path()),
 
         /**
@@ -97,9 +73,6 @@ return [
             'https://' => ['rules' => []],
         ],
 
-        /**
-         * Operational artifact (log files, temporary files) path validation
-         */
         'artifactPathValidation' => null,
 
         /**
@@ -107,60 +80,12 @@ return [
          */
         'log_output_file' => null,
 
-        /**
-         * Whether to enable font subsetting or not.
-         */
         'enable_font_subsetting' => false,
 
-        /**
-         * The PDF rendering backend to use
-         *
-         * Valid settings are 'PDFLib', 'CPDF' (the bundled R&OS PDF class), 'GD' and
-         * 'auto'. 'auto' will look for PDFLib and use it if found, or if not it will
-         * fall back on CPDF. 'GD' renders PDFs to graphic files.
-         * {@link * Canvas_Factory} ultimately determines which rendering class to
-         * instantiate based on this setting.
-         *
-         * Both PDFLib & CPDF rendering backends provide sufficient rendering
-         * capabilities for dompdf, however additional features (e.g. object,
-         * image and font support, etc.) differ between backends.  Please see
-         * {@link PDFLib_Adapter} for more information on the PDFLib backend
-         * and {@link CPDF_Adapter} and lib/class.pdf.php for more information
-         * on CPDF. Also see the documentation for each backend at the links
-         * below.
-         *
-         * The GD rendering backend is a little different than PDFLib and
-         * CPDF. Several features of CPDF and PDFLib are not supported or do
-         * not make any sense when creating image files.  For example,
-         * multiple pages are not supported, nor are PDF 'objects'.  Have a
-         * look at {@link GD_Adapter} for more information.  GD support is
-         * experimental, so use it at your own risk.
-         *
-         * @link http://www.pdflib.com
-         * @link http://www.ros.co.nz/pdf
-         * @link http://www.php.net/image
-         */
         'pdf_backend' => 'CPDF',
 
-        /**
-         * html target media view which should be rendered into pdf.
-         * List of types and parsing rules for future extensions:
-         * http://www.w3.org/TR/REC-html40/types.html
-         *   screen, tty, tv, projection, handheld, print, braille, aural, all
-         * Note: aural is deprecated in CSS 2.1 because it is replaced by speech in CSS 3.
-         * Note, even though the generated pdf file is intended for print output,
-         * the desired content might be different (e.g. screen or projection view of html file).
-         * Therefore allow specification of content here.
-         */
         'default_media_type' => 'screen',
 
-        /**
-         * The default paper size.
-         *
-         * North America standard is "letter"; other countries generally "a4"
-         *
-         * @see CPDF_Adapter::PAPER_SIZES for valid sizes ('letter', 'legal', 'A4', etc.)
-         */
         'default_paper_size' => 'a4',
 
         /**
@@ -283,9 +208,6 @@ return [
          */
         'allowed_remote_hosts' => null,
 
-        /**
-         * A ratio applied to the fonts height to be more like browsers' line height
-         */
         'font_height_ratio' => 1.1,
 
         /**

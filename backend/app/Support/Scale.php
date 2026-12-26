@@ -30,7 +30,6 @@ class Scale
         return range($this->low, $this->high, $this->step);
     }
 
-    /** "60k", for the names under an axis. */
     public static function short(int $value): string
     {
         return abs($value) < 1000 ? (string) $value : round($value / 1000, 1).'k';

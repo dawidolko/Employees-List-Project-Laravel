@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
  * every year of work. The names are lists put together by chance, and the
  * random numbers start from a fixed seed, so every run gives the same people.
  * It does nothing when there are employees already.
+ * career: A new salary every year, and from time to time the next title of the department with a bigger
+ * raise.
  */
 class EmployeesSeeder extends Seeder
 {
@@ -104,7 +106,6 @@ class EmployeesSeeder extends Seeder
         ];
     }
 
-    /** A new salary every year, and from time to time the next title of the department with a bigger raise. */
     private function career(int $number, string $department, Carbon $from, Carbon $lastDay, string $end): array
     {
         [, $names, $base] = self::DEPARTMENTS[$department];

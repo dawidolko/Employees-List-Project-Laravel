@@ -18,6 +18,15 @@ use Illuminate\Support\Facades\DB;
  * department and pay always mean the last known value, so somebody who has left
  * is still found where they worked. The data never changes while the application
  * runs, so the answers that read every row are kept for a while.
+ * people: The people who match, without an order. $except leaves one filter out.
+ * facets: For every choice of every filter: how many people it would leave, given the other filters.
+ * span: The years the data covers, as the first day of the first and the day after the last one.
+ * departments: Head count today and at the start of every year, the spread of the pay and the commonest
+ * positions.
+ * standing: Where one pay stands among the people who work in a department now: how many there are and how
+ * many earn less.
+ * quantile: The value a part of the way through a list that is already in order.
+ * search: Every word has to be in the first or the last name, or be the employee number.
  */
 class Directory
 {
@@ -29,7 +38,6 @@ class Directory
 
     private const KEEP = 600;
 
-    /** The people who match, without an order. $except leaves one filter out. */
     public function people(array $filters, ?string $except = null): Builder
     {
         $chosen = fn (string $name) => $name === $except ? null : ($filters[$name] ?? null);
@@ -48,7 +56,6 @@ class Directory
                 ->where($this->last(Salary::class, 'salary'), '<=', (int) $filters['salary_max']));
     }
 
-    /** The same people in the chosen order, with everything a row shows. */
     public function sorted(array $filters, string $sort = 'name', string $direction = 'asc'): Builder
     {
         $query = $this->people($filters)->with(['deptEmps.department', 'titles', 'salaries']);
@@ -66,7 +73,6 @@ class Directory
         return $query->orderBy('last_name', $byName)->orderBy('first_name', $byName)->orderBy('emp_no');
     }
 
-    /** For every choice of every filter: how many people it would leave, given the other filters. */
     public function facets(array $filters): array
     {
         $count = function () use ($filters) {
@@ -96,7 +102,6 @@ class Directory
         return Department::orderBy('dept_name')->pluck('dept_name', 'dept_no');
     }
 
-    /** The years the data covers, as the first day of the first and the day after the last one. */
     public function span(): array
     {
         return Cache::remember('span', self::KEEP, fn () => [
@@ -105,7 +110,6 @@ class Directory
         ]);
     }
 
-    /** Head count today and at the start of every year, the spread of the pay and the commonest positions. */
     public function departments(): Collection
     {
         return Cache::remember('departments', self::KEEP, function () {
@@ -140,7 +144,6 @@ class Directory
         });
     }
 
-    /** Where one pay stands among the people who work in a department now: how many there are and how many earn less. */
     public function standing(string $department, int $salary): array
     {
         $colleagues = $this->people(['department' => $department, 'status' => 'current']);
@@ -151,13 +154,11 @@ class Directory
         ];
     }
 
-    /** The value a part of the way through a list that is already in order. */
     private function quantile(array $ordered, float $part): ?int
     {
         return $ordered ? $ordered[(int) round($part * (count($ordered) - 1))] : null;
     }
 
-    /** Every word has to be in the first or the last name, or be the employee number. */
     private function search(Builder $query, string $words): Builder
     {
         foreach (preg_split('/[\s,]+/', trim($words), -1, PREG_SPLIT_NO_EMPTY) as $word) {
@@ -171,7 +172,6 @@ class Directory
         return $query;
     }
 
-    /** The last known value of a history table for the employee of the outer query. */
     private function last(string $model, string $column): \Closure
     {
         $table = (new $model)->getTable();

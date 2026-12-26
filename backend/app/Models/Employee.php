@@ -10,6 +10,10 @@ use Illuminate\Support\Collection;
  * One employee. In this data a period that still lasts ends on 9999-01-01. For
  * somebody who has left, the last_* and *_name attributes give the last known
  * value, so they read the same for everybody.
+ * getLeftOnAttribute: The day of leaving, or null for somebody who still works.
+ * career: Every pay from the first one, with what changed since the one before and the position and
+ * department held then.
+ * stay: "12 years", or months for a shorter stay.
  */
 class Employee extends Model
 {
@@ -70,13 +74,11 @@ class Employee extends Model
         return $this->deptEmps->contains('to_date', self::STILL);
     }
 
-    /** The day of leaving, or null for somebody who still works. */
     public function getLeftOnAttribute(): ?string
     {
         return $this->is_current ? null : $this->deptEmps->max('to_date');
     }
 
-    /** Every pay from the first one, with what changed since the one before and the position and department held then. */
     public function career(): Collection
     {
         $before = null;
@@ -97,7 +99,6 @@ class Employee extends Model
         });
     }
 
-    /** "12 years", or months for a shorter stay. */
     public function stay(int $untilYear): string
     {
         $end = Carbon::parse($this->left_on ?? $untilYear.'-01-01');

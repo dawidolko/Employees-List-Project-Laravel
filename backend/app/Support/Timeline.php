@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
  * The time axis under every career: it turns a day into a place between the
  * first of January of two years, in percent of the width, so a drawing fits any
  * screen without a script.
+ * at: A period that still lasts ends at the right edge.
  */
 class Timeline
 {
@@ -22,7 +23,6 @@ class Timeline
         $this->length = max(1, (int) strtotime($last.'-01-01 UTC') - $this->start);
     }
 
-    /** A period that still lasts ends at the right edge. */
     public function at(?string $day): float
     {
         if ($day === null || $day === Employee::STILL) {
@@ -32,7 +32,6 @@ class Timeline
         return round(min(100, max(0, 100 * (strtotime($day.' UTC') - $this->start) / $this->length)), 2);
     }
 
-    /** The years to write under the axis, at most about $most of them. */
     public function ticks(int $most = 6): array
     {
         $years = $this->last - $this->first;

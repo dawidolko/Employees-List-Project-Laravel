@@ -32,7 +32,6 @@
         sortBy.value = sort === "hired" && dir === "desc" ? "hired-desc" : (sort || "name") + (dir === "desc" ? "-desc" : "");
     };
 
-    /* The controls follow the address after a chip, a sort or the back button. */
     const follow = (url) => {
         const query = new URL(url).searchParams;
         for (const input of form.elements) {
@@ -109,7 +108,6 @@
     document.getElementById("again").addEventListener("click", () => load(last));
     addEventListener("popstate", () => { follow(location.href); load(location.href, { push: false }); });
 
-    /* The filters as a sheet on a phone. */
     const facets = document.getElementById("facets");
     const opener = document.getElementById("facets-open");
     const sheet = (yes) => {
@@ -125,7 +123,6 @@
     addEventListener("keydown", (event) => { if (event.key === "Escape" && facets.classList.contains("is-open")) sheet(false); });
     matchMedia("(max-width: 960px)").addEventListener("change", () => { if (facets.classList.contains("is-open")) sheet(false); });
 
-    /* The ticked rows. */
     const KEY = "employee-ticks";
     const bar = document.getElementById("picked");
     const all = document.getElementById("picked-all");

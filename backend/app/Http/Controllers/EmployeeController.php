@@ -16,6 +16,9 @@ use Illuminate\Validation\ValidationException;
  * Every export takes the same filters and order as the list, plus the rows the
  * visitor ticked: all_selected with deselected_ids, or selected_ids, both as a
  * list or as one text with commas.
+ * index: A wrong filter is explained on the page and left out; the others still work.
+ * exportCsv: Written row by row, so the whole table never sits in memory.
+ * The page before may have been an export, which cannot show a message, so this always leads to the list.
  */
 class EmployeeController extends Controller
 {
@@ -23,7 +26,6 @@ class EmployeeController extends Controller
 
     public function __construct(private readonly Directory $directory) {}
 
-    /** A wrong filter is explained on the page and left out; the others still work. */
     public function index(Request $request)
     {
         $check = $this->check($request);
@@ -96,7 +98,6 @@ class EmployeeController extends Controller
         return response()->json(['count' => $count, 'message' => $message], $message ? 422 : 200);
     }
 
-    /** Written row by row, so the whole table never sits in memory. */
     public function exportCsv(Request $request)
     {
         $query = $this->chosen($request);
@@ -139,7 +140,6 @@ class EmployeeController extends Controller
     {
         $check = $this->check($request);
         if ($check->fails()) {
-            /* The page before may have been an export, which cannot show a message, so this always leads to the list. */
             throw (new ValidationException($check))->redirectTo(route('employees.index'));
         }
         $lists = collect($request->only(['selected_ids', 'deselected_ids']))
@@ -166,7 +166,6 @@ class EmployeeController extends Controller
         return array_filter(Arr::only($values, $names), fn ($value) => is_scalar($value) && trim((string) $value) !== '');
     }
 
-    /** What the address of the list has to carry; the usual order is left out. */
     private function address(array $filters, string $sort, string $direction): array
     {
         return $filters + ($sort === 'name' ? [] : ['sort' => $sort]) + ($direction === 'asc' ? [] : ['dir' => $direction]);
