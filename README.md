@@ -12,7 +12,7 @@
 ![dompdf](https://img.shields.io/badge/dompdf-3.1-444444)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**Video:** [youtu.be/IrXowM1RJ0U](https://youtu.be/IrXowM1RJ0U) · **Documentation:** [PDF](docs/Documentation.pdf) · [DOCX](docs/Documentation.docx)
+**Live demo:** [employees.dawidolko.pl](https://employees.dawidolko.pl) · **Video of version 1:** [youtu.be/IrXowM1RJ0U](https://youtu.be/IrXowM1RJ0U) · **Documentation:** [PDF](docs/Documentation.pdf) · [DOCX](docs/Documentation.docx)
 
 ## 📋 Description
 
@@ -365,11 +365,15 @@ Click a row to see the pay over the years with every position and department, th
 
 ### Lighthouse
 
+Both reports were made for version 1, before the new look.
+
 | Desktop | Mobile |
 | ------- | ------ |
 | ![Lighthouse report for desktop: performance 98](docs/lighthouse/desktop.png) | ![Lighthouse report for mobile: performance 57](docs/lighthouse/mobile.png) |
 
 ## 🎬 Demo
+
+The application runs at [employees.dawidolko.pl](https://employees.dawidolko.pl) with 3000 made-up employees. The video shows version 1, before the new look.
 
 [![Watch the demo of the employee directory on YouTube](https://img.youtube.com/vi/IrXowM1RJ0U/hqdefault.jpg)](https://youtu.be/IrXowM1RJ0U)
 

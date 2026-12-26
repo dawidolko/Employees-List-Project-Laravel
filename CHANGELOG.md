@@ -2,7 +2,9 @@
 
 What changed for the people who use the project. Versions follow [SemVer](https://semver.org).
 
-## Unreleased
+## 2.0.0 (2026-12-26)
+
+A new look around a career line for every person, a comparison of the departments, and a public demo.
 
 ### Added
 - A new look, with a light and a dark theme, and the directory itself as the home page.
@@ -42,6 +44,10 @@ What changed for the people who use the project. Versions follow [SemVer](https:
 - A PDF list left out the department, title and salary of people who had left.
 - The salary and title history on the employee page had dark text on a dark ground.
 - An employee can be opened with the keyboard.
+
+**Live demo:** https://employees.dawidolko.pl
+
+**Full changelog:** https://github.com/dawidolko/Employees-List-Project-Laravel/compare/ver1.1...v2.0.0
 
 ## 1.1 (2026-12-07)
 
